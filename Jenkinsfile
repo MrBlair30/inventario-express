@@ -2,25 +2,19 @@
 pipeline {
     agent any
 
-    environment {
-        IMAGE_NAME = 'inventario-express'
-        CONTAINER_NAME = 'inventario-express-test'
-    }
-
     stages {
-
         stage('Validacion del codigo') {
             steps {
                 echo 'Validando estructura del proyecto...'
-
                 sh '''
                     test -f src/app.py
                     test -f requirements.txt
                     test -f tests/test_app.py
                     test -f Dockerfile
                     test -f README.md
-
-                    python --version
+                    python3 --version
+                    git --version
+                    docker version
                     echo "Validacion completada"
                 '''
             }
@@ -29,8 +23,8 @@ pipeline {
         stage('Instalacion de dependencias') {
             steps {
                 sh '''
-                    python -m venv venv
-                    ./venv/bin/pip install -r requirements.txt
+                    python3 -m venv venv
+                    ./venv/bin/python -m pip install -r requirements.txt
                 '''
             }
         }
@@ -67,12 +61,12 @@ pipeline {
 
                     docker run -d \
                         --name inventario-express-test \
-                        -p 5001:5000 \
+                        -p 5002:5000 \
                         inventario-express:latest
 
-                    python -c "import time; time.sleep(3)"
+                    python3 -c "import time; time.sleep(3)"
 
-                    python -c "import urllib.request; r=urllib.request.urlopen('http://localhost:5001/health'); print(r.read().decode()); assert r.status == 200"
+                    python3 -c "import urllib.request; r=urllib.request.urlopen('http://localhost:5002/health'); print(r.read().decode()); assert r.status == 200"
 
                     echo "Despliegue realizado correctamente en ambiente de pruebas"
                 '''
