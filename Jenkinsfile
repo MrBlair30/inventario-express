@@ -54,6 +54,7 @@ pipeline {
             }
         }
 
+        
         stage('Despliegue simulado') {
             steps {
                 sh '''
@@ -64,14 +65,21 @@ pipeline {
                         -p 5002:5000 \
                         inventario-express:latest
 
-                    python3 -c "import time; time.sleep(3)"
+                    echo "Esperando que la aplicacion inicie..."
 
-                    python3 -c "import urllib.request; r=urllib.request.urlopen('http://localhost:5002/health'); print(r.read().decode()); assert r.status == 200"
+                    sleep 5
+
+                    CONTAINER_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' inventario-express-test)
+
+                    echo "IP del contenedor: $CONTAINER_IP"
+
+                    python3 -c "import urllib.request; r=urllib.request.urlopen('http://${CONTAINER_IP}:5000/health',timeout=10); print(r.read().decode()); assert r.status == 200"
 
                     echo "Despliegue realizado correctamente en ambiente de pruebas"
                 '''
             }
         }
+
     }
 
     post {
