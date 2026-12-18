@@ -1,6 +1,13 @@
-
 pipeline {
     agent any
+
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
+    options {
+        disableConcurrentBuilds()
+    }
 
     stages {
         stage('Validacion del codigo') {
@@ -12,9 +19,11 @@ pipeline {
                     test -f tests/test_app.py
                     test -f Dockerfile
                     test -f README.md
+
                     python3 --version
                     git --version
                     docker version
+
                     echo "Validacion completada"
                 '''
             }
@@ -54,32 +63,45 @@ pipeline {
             }
         }
 
-        
-        stage('Despliegue simulado') {
+        stage('Despliegue en AWS EC2') {
             steps {
                 sh '''
-                    docker rm -f inventario-express-test || true
+                    if docker container inspect inventario-express > /dev/null 2>&1; then
+                        docker rm -f inventario-express
+                    fi
 
                     docker run -d \
-                        --name inventario-express-test \
-                        -p 5002:5000 \
+                        --name inventario-express \
+                        --restart unless-stopped \
+                        -p 80:5000 \
                         inventario-express:latest
 
-                    echo "Esperando que la aplicacion inicie..."
-
-                    sleep 5
-
-                    CONTAINER_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' inventario-express-test)
-
-                    echo "IP del contenedor: $CONTAINER_IP"
-
-                    python3 -c "import urllib.request; r=urllib.request.urlopen('http://${CONTAINER_IP}:5000/health',timeout=10); print(r.read().decode()); assert r.status == 200"
-
-                    echo "Despliegue realizado correctamente en ambiente de pruebas"
+                    echo "Aplicacion desplegada en AWS EC2"
                 '''
             }
         }
 
+        stage('Verificacion del despliegue') {
+            steps {
+                sh '''
+                    echo "Verificando disponibilidad..."
+
+                    for i in $(seq 1 15); do
+                        if curl -fsS http://127.0.0.1/health; then
+                            curl -fsS http://127.0.0.1/products
+                            curl -fsS http://127.0.0.1/ > /dev/null
+                            echo "Aplicacion funcionando correctamente"
+                            exit 0
+                        fi
+
+                        sleep 2
+                    done
+
+                    docker logs inventario-express
+                    exit 1
+                '''
+            }
+        }
     }
 
     post {
