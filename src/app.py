@@ -34,7 +34,7 @@ def home():
     return """
     <html>
         <head>
-            <title>Inventario Express</title>
+            <title>Inventario Express (PRUEBA)</title>
         </head>
         <body>
             <h1>Inventario Express</h1>
