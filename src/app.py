@@ -34,10 +34,10 @@ def home():
     return """
     <html>
         <head>
-            <title>Inventario Express (PRUEBA)</title>
+            <title>Inventario Express</title>
         </head>
         <body>
-            <h1>Inventario Express</h1>
+            <h1>Inventario Express (PRUEBA)</h1>
             <p>Sistema web de gestion de inventario.</p>
             <p>Consulta nuestros endpoints:</p>
             <ul>
