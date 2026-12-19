@@ -6,6 +6,8 @@ def test_home():
     response = app.test_client().get("/")
     assert response.status_code == 200
     assert b"Inventario Express" in response.data
+    assert b"/health" in response.data
+    assert b"/products" in response.data
 
 
 def test_health():

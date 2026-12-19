@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <title>Inventario Express | Panel</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --blue-950: #102a56;
+            --blue-800: #174783;
+            --blue-700: #2161a9;
+            --blue-100: #e8f1fb;
+            --blue-50: #f3f7fc;
+            --ink: #1b2b43;
+            --muted: #718096;
+            --line: #e6ebf2;
+            --surface: #ffffff;
+            --background: #f5f8fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app-shell {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 2;
+            display: flex;
+            width: 248px;
+            flex-direction: column;
+            padding: 28px 18px;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 2px 10px 38px;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--blue-800);
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            color: var(--blue-950);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-label {
+            margin: 0 12px 10px;
+            color: #98a4b5;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            margin-bottom: 5px;
+            padding: 0 13px;
+            border-radius: 9px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-link.active {
+            background: var(--blue-50);
+            color: var(--blue-800);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 12px 0;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .main {
+            max-width: 1600px;
+            min-height: 100vh;
+            margin-left: 248px;
+        }
+
+        .topbar {
+            display: flex;
+            height: 74px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 48px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .breadcrumb strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .system-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #45645a;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #39a77b;
+            box-shadow: 0 0 0 3px #e8f6f0;
+        }
+
+        .content {
+            width: min(1120px, 100%);
+            margin: 0 auto;
+            padding: 46px 48px 56px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 9px;
+            color: var(--blue-700);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--blue-950);
+            font-size: clamp(26px, 3vw, 34px);
+            font-weight: 700;
+            letter-spacing: -1.1px;
+        }
+
+        .subtitle {
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .api-link {
+            flex: 0 0 auto;
+            padding: 10px 15px;
+            border: 1px solid #d5e2f1;
+            border-radius: 8px;
+            background: white;
+            color: var(--blue-800);
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 150ms ease, border-color 150ms ease;
+        }
+
+        .api-link:hover {
+            border-color: #b7cde6;
+            background: var(--blue-50);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            padding: 21px 23px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: 0 2px 8px rgb(22 48 82 / 3%);
+        }
+
+        .stat-label {
+            margin: 0 0 13px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            margin: 0;
+            color: var(--blue-950);
+            font-size: 29px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
+        }
+
+        .stat-note {
+            margin: 7px 0 0;
+            color: #8a97a8;
+            font-size: 11px;
+        }
+
+        .endpoints {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .endpoint-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 17px 20px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--surface);
+        }
+
+        .endpoint-label {
+            margin: 0 0 6px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .endpoint-path {
+            color: var(--blue-800);
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .endpoint-method {
+            flex: 0 0 auto;
+            padding: 5px 8px;
+            border-radius: 5px;
+            background: var(--blue-50);
+            color: var(--blue-800);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .inventory-card {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: 0 2px 8px rgb(22 48 82 / 3%);
+        }
+
+        .inventory-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .inventory-title {
+            margin: 0;
+            color: var(--blue-950);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .inventory-description {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .search-input {
+            width: min(240px, 42vw);
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid #dfe6ef;
+            border-radius: 7px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .search-input::placeholder {
+            color: #98a4b5;
+        }
+
+        .search-input:focus {
+            border-color: #80a9d8;
+            box-shadow: 0 0 0 3px rgb(33 97 169 / 10%);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 13px 24px;
+            background: #fbfcfe;
+            color: #8290a2;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 16px 24px;
+            border-top: 1px solid #edf0f5;
+            color: #526176;
+            font-size: 13px;
+        }
+
+        tbody tr {
+            transition: background 120ms ease;
+        }
+
+        tbody tr:hover {
+            background: #f9fbfe;
+        }
+
+        .product-name {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .product-id {
+            color: #8b97a8;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stock-count {
+            color: var(--blue-950);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .availability {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #35775c;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .availability::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #43a77b;
+            content: "";
+        }
+
+        .empty-state {
+            display: none;
+            padding: 28px 24px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 208px;
+            }
+
+            .main {
+                margin-left: 208px;
+            }
+
+            .topbar {
+                padding: 0 30px;
+            }
+
+            .content {
+                padding: 36px 30px 44px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .sidebar {
+                position: static;
+                width: auto;
+                height: auto;
+                padding: 14px 18px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .brand {
+                padding: 0;
+            }
+
+            .nav-label,
+            .nav-link,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .main {
+                min-height: 0;
+                margin-left: 0;
+            }
+
+            .topbar {
+                height: 55px;
+                padding: 0 20px;
+            }
+
+            .content {
+                padding: 30px 18px 40px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .endpoints {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+
+            .inventory-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 19px;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            th,
+            td {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="/" aria-label="Inventario Express, inicio">
+                <span class="brand-mark" aria-hidden="true">IE</span>
+                <span class="brand-name">Inventario Express</span>
+            </a>
+            <p class="nav-label">Espacio de trabajo</p>
+            <a class="nav-link active" href="/" aria-current="page">Resumen del inventario</a>
+            <a class="nav-link" href="/products">Datos de productos</a>
+            <div class="sidebar-footer">
+                Panel de gestión<br>
+                Control sencillo de existencias
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="breadcrumb">Inventario <span aria-hidden="true">/</span> <strong>Resumen</strong></div>
+                <div class="system-status"><span class="status-dot" aria-hidden="true"></span>Sistema activo</div>
+            </header>
+
+            <section class="content">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">Vista general</p>
+                        <h1>Inventario</h1>
+                        <p class="subtitle">Consulta y supervisa las existencias de tus productos.</p>
+                    </div>
+                    <a class="api-link" href="/health">Verificar estado del sistema</a>
+                </div>
+
+                <section class="stats" aria-label="Resumen de existencias">
+                    <article class="stat-card">
+                        <p class="stat-label">Productos registrados</p>
+                        <p class="stat-value">{{ total_products }}</p>
+                        <p class="stat-note">Referencias en el catálogo</p>
+                    </article>
+                    <article class="stat-card">
+                        <p class="stat-label">Unidades en stock</p>
+                        <p class="stat-value">{{ total_units }}</p>
+                        <p class="stat-note">Unidades disponibles en total</p>
+                    </article>
+                </section>
+
+                <section class="endpoints" aria-label="Endpoints disponibles">
+                    <a class="endpoint-card" href="/health">
+                        <span>
+                            <span class="endpoint-label">Estado del sistema</span><br>
+                            <span class="endpoint-path">/health</span>
+                        </span>
+                        <span class="endpoint-method">GET</span>
+                    </a>
+                    <a class="endpoint-card" href="/products">
+                        <span>
+                            <span class="endpoint-label">Listado de productos</span><br>
+                            <span class="endpoint-path">/products</span>
+                        </span>
+                        <span class="endpoint-method">GET</span>
+                    </a>
+                </section>
+
+                <section class="inventory-card" aria-labelledby="inventory-title">
+                    <div class="inventory-header">
+                        <div>
+                            <h2 class="inventory-title" id="inventory-title">Productos</h2>
+                            <p class="inventory-description">Detalle de las existencias registradas</p>
+                        </div>
+                        <label>
+                            <span class="visually-hidden">Buscar productos</span>
+                            <input class="search-input" id="product-search" type="search" placeholder="Buscar producto..." autocomplete="off">
+                        </label>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Código</th>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col">Unidades</th>
+                                    <th scope="col">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="product-list">
+                                {% for product in products %}
+                                <tr data-product-name="{{ product.name|lower }}">
+                                    <td class="product-id">PR-{{ "%03d"|format(product.id) }}</td>
+                                    <td class="product-name">{{ product.name }}</td>
+                                    <td class="stock-count">{{ product.stock }}</td>
+                                    <td><span class="availability">Disponible</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="empty-state">No se encontraron productos con ese nombre.</div>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <style>
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            clip-path: inset(50%);
+        }
+    </style>
+    <script>
+        const searchInput = document.getElementById("product-search");
+        const productRows = Array.from(document.querySelectorAll("#product-list tr"));
+        const emptyState = document.getElementById("empty-state");
+
+        searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLocaleLowerCase("es");
+            let visibleRows = 0;
+
+            productRows.forEach((row) => {
+                const matches = row.dataset.productName.includes(query);
+                row.hidden = !matches;
+                visibleRows += Number(matches);
+            });
+
+            emptyState.style.display = visibleRows === 0 ? "block" : "none";
+        });
+    </script>
+</body>
+</html>

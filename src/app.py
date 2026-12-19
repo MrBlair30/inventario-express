@@ -1,5 +1,5 @@
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 
 app = Flask(__name__)
 
@@ -31,22 +31,12 @@ products = [
 # Pagina principal
 @app.route("/")
 def home():
-    return """
-    <html>
-        <head>
-            <title>Inventario Express</title>
-        </head>
-        <body>
-            <h1>Inventario Express (PRUEBA)</h1>
-            <p>Sistema web de gestion de inventario.</p>
-            <p>Consulta nuestros endpoints:</p>
-            <ul>
-                <li><a href="/health">Estado del sistema</a></li>
-                <li><a href="/products">Lista de productos</a></li>
-            </ul>
-        </body>
-    </html>
-    """
+    return render_template(
+        "index.html",
+        products=products,
+        total_products=len(products),
+        total_units=sum(product["stock"] for product in products),
+    )
 
 
 # Endpoint para comprobar el estado del sistema
